@@ -1,0 +1,7 @@
+My name is Sumit Dahiwal.
+
+I am a Python developer.
+
+I work with FastAPI, React and SQLAlchemy.
+
+My favorite programming language is Python.
