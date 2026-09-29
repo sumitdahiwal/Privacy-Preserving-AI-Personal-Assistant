@@ -19,7 +19,7 @@ faiss-cpu==1.11.0
 
 pypdf==5.8.0
 
-flower==2.0.0
+flwr>=1.38.0
 
 numpy==2.3.2
 pandas==2.3.1

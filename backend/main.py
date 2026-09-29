@@ -40,6 +40,7 @@ from backend.routes.reminder_routes import router as reminder_router
 from backend.routes.profile_routes import router as profile_router
 from backend.routes.ai_routes import router as ai_router
 from backend.routes.memory_routes import router as memory_router
+from backend.routes.federated_routes import router as federated_router
 
 
 # ============================================
@@ -84,6 +85,7 @@ app.include_router(reminder_router)
 app.include_router(profile_router)
 app.include_router(ai_router)
 app.include_router(memory_router)
+app.include_router(federated_router)
 
 
 # ============================================

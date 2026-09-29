@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from backend.models.chat import Chat
 from backend.models.memory import Memory
 from backend.models.document import Document
+from backend.services.fl_service import route_user_query
 
 
 def generate_ai_response(
@@ -54,8 +55,13 @@ def generate_ai_response(
         previous_chats = []
 
     # =========================================================
-    # 4. BUILD SYSTEM CONTEXT
+    # 4. BUILD SYSTEM CONTEXT (WITH FEDERATED INTENT ROUTING)
     # =========================================================
+
+    try:
+        detected_intent = route_user_query(message)
+    except Exception:
+        detected_intent = None
 
     system_parts = [
         "You are a privacy-preserving personal AI assistant. "
@@ -63,6 +69,11 @@ def generate_ai_response(
         "Use the user's saved memories and uploaded documents "
         "when they are relevant."
     ]
+
+    if detected_intent and detected_intent["intent_label"] != "General Chat":
+        system_parts.append(
+            f"\n[Federated Intent Classifier]: The user's prompt is categorized as '{detected_intent['intent_label']}' (confidence: {detected_intent['confidence']*100:.1f}%). Handle this action proactively."
+        )
 
     # =========================================================
     # 5. ADD MEMORIES
