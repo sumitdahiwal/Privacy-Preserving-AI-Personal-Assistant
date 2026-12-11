@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 
 # ============================================
@@ -27,6 +28,11 @@ from backend.models.reminder import Reminder
 # ============================================
 
 Base.metadata.create_all(bind=engine)
+
+with engine.begin() as conn:
+    cols = [row[1] for row in conn.execute(text("PRAGMA table_info(chats)")).fetchall()]
+    if "mode" not in cols:
+        conn.execute(text("ALTER TABLE chats ADD COLUMN mode VARCHAR(20) NOT NULL DEFAULT 'private'"))
 
 
 # ============================================

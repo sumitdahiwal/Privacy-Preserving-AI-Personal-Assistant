@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, ForeignKey, Text, DateTime
+from sqlalchemy import Column, Integer, ForeignKey, String, Text, DateTime
 from sqlalchemy.sql import func
 
 from backend.database import Base
@@ -25,6 +25,8 @@ class Chat(Base):
     message = Column(Text, nullable=False)
 
     response = Column(Text, nullable=False)
+
+    mode = Column(String(20), nullable=False, default="private", server_default="private")
 
     created_at = Column(
         DateTime(timezone=True),

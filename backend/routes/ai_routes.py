@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -9,7 +10,7 @@ from backend.schemas.ai_schema import (
     ChatResponse
 )
 
-from backend.services.ai_service import generate_ai_response
+from backend.services.ai_service import generate_ai_response, stream_ai_response
 from backend.models.chat import Chat
 
 
@@ -34,14 +35,46 @@ def chat_with_ai(
         db=db,
         user_id=current_user.id,
         message=request.message,
-        conversation_id=request.conversation_id
+        conversation_id=request.conversation_id,
+        mode=request.mode,
+        gemini_api_key=request.gemini_api_key,
+        images=[img.model_dump() for img in request.images] if request.images else None,
+        redact_pii=request.redact_pii,
+        share_context_in_public=request.share_context_in_public,
     )
 
     return ChatResponse(
         id=result.id,
         conversation_id=result.conversation_id,
         user_message=result.message,
-        ai_response=result.response
+        ai_response=result.response,
+        mode=result.mode or request.mode,
+    )
+
+
+@router.post("/chat/stream")
+def stream_chat_with_ai(
+    request: ChatRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    return StreamingResponse(
+        stream_ai_response(
+            db=db,
+            user_id=current_user.id,
+            message=request.message,
+            conversation_id=request.conversation_id,
+            mode=request.mode,
+            gemini_api_key=request.gemini_api_key,
+            images=[img.model_dump() for img in request.images] if request.images else None,
+            redact_pii=request.redact_pii,
+            share_context_in_public=request.share_context_in_public,
+        ),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
     )
 
 
@@ -90,6 +123,7 @@ def get_chat_history(
             "id": chat.id,
             "message": chat.message,
             "response": chat.response,
+            "mode": getattr(chat, "mode", None) or "private",
             "created_at": chat.created_at
         })
 
